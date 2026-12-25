@@ -1,7 +1,7 @@
 # ConnectD
 
 Desktop database client for **MySQL / MariaDB** and **PostgreSQL**, built with
-Electron + React + TypeScript.
+Rust ([Tauri](https://tauri.app/)) and React + TypeScript. The program is about 10 MB.
 
 ## Download & install (Windows 10/11, 64-bit)
 
@@ -13,12 +13,16 @@ Electron + React + TypeScript.
 5. Windows may show **"Windows protected your PC"** the first time because the app is not
    code-signed. Click **More info → Run anyway**.
 
-**Update:** download the new zip and extract it over the old folder (or to a new one). Your
-connections, history and settings live in `%APPDATA%\ConnectD`, not in the app folder, so they
-are kept.
+Keep `ConnectD.exe` and `WebView2Loader.dll` in the same folder. The program uses Microsoft Edge
+WebView2, which is part of Windows 11 and of up-to-date Windows 10; if it is missing, ConnectD says
+so and where to get it.
+
+**Update:** delete the old app folder and extract the new zip in its place. Your connections,
+history and settings live in `%APPDATA%\ConnectD` and `%LOCALAPPDATA%\ConnectD`, not in the app
+folder, so they are kept. Version 2 opens everything saved by version 1.
 
 **Uninstall:** delete the app folder. To also remove saved connections and history, delete
-`%APPDATA%\ConnectD`.
+`%APPDATA%\ConnectD` and `%LOCALAPPDATA%\ConnectD`.
 
 ## Quick start
 
@@ -44,8 +48,8 @@ are kept.
 5. ถ้าขึ้น **"Windows protected your PC"** ให้กด **More info → Run anyway**
    (ขึ้นเพราะโปรแกรมยังไม่ได้เซ็นชื่อผู้พัฒนา ไม่ใช่ไวรัส)
 
-**อัปเดต:** โหลด zip ใหม่แล้วแตกทับโฟลเดอร์เดิม connection, history และการตั้งค่าเก็บอยู่ใน
-`%APPDATA%\ConnectD` จึงไม่หาย
+**อัปเดต:** ลบโฟลเดอร์โปรแกรมเดิม แล้วแตก zip ใหม่ไว้แทน connection, history และการตั้งค่าเก็บแยกไว้ใน
+`%APPDATA%\ConnectD` จึงไม่หาย เวอร์ชัน 2 เปิดข้อมูลของเวอร์ชัน 1 ได้ทั้งหมด
 
 **ใช้งาน:** กด **+** เพิ่ม connection → **Test** → **Save** → คลิกเพื่อเชื่อมต่อ → พิมพ์ SQL แล้วกด
 **Ctrl + Enter** · ดับเบิลคลิกช่องในตารางผลลัพธ์เพื่อแก้ไข แล้วกด **Save changes** ·
@@ -56,8 +60,8 @@ are kept.
 ## Features
 
 - **Saved connections** — store host / port / user / password / database. Passwords are
-  encrypted with the OS keychain (Electron `safeStorage`, Windows DPAPI) and never written
-  as plain text.
+  encrypted (AES-256-GCM, with a key protected by Windows DPAPI for your user account) and never
+  written as plain text.
 - **Export / import connections** — move saved connections to another machine as a `.json`
   file. Passwords are left out unless you set a passphrase, which encrypts them
   (scrypt + AES-256-GCM); the importer needs the same passphrase. Import previews the file,
@@ -101,24 +105,28 @@ are kept.
 
 ## Architecture
 
-- **Main process** (`src/main`) owns all database access: connection pooling, query
-  execution, schema introspection, encrypted credential storage, history, and file export.
-- **Preload** (`src/preload`) exposes a typed, minimal API over `contextBridge`.
-- **Renderer** (`src/renderer`) is the React UI. `contextIsolation` is on and
-  `nodeIntegration` is off — the renderer has no direct DB access.
+- **Core** (`src-tauri/core`) is a plain Rust library with everything that touches databases and
+  files: connection pools, queries, schema introspection, backup and restore, encrypted
+  credentials, history and result export. It does not depend on the window, so it can be tested
+  and driven from the command line (`examples/call.rs`).
+- **Shell** (`src-tauri/src`) is the Tauri program: the window, file dialogs and one command that
+  passes calls to the core.
+- **UI** (`src/renderer`) is the React app. It has no database or file access of its own; every
+  call goes through `src/renderer/src/lib/api.ts`. Types shared by both sides are in `src/shared`.
 
 ## Development
 
+Needs [Rust](https://rustup.rs/) and Node.js.
+
 ```bash
 npm install
-npm run dev        # launch the app with HMR
-npm run typecheck  # type-check main + renderer
-npm run build      # production bundle into out/
+npm run dev        # launch the app with hot reload
+npm run typecheck  # type-check the UI
+npm test           # Rust tests that need no database
+npm run test:db    # Rust tests against real servers (see src-tauri/core/tests/live.rs)
 ```
 
-> On first `npm install` in a sandboxed environment, the `electron` and `esbuild`
-> post-install scripts may be blocked. Approve them with
-> `npm approve-scripts electron esbuild` and re-run if needed.
+Set `CONNECTD_HOME` to a folder to run with separate data, leaving your own connections alone.
 
 ## Packaging for Windows
 
@@ -126,12 +134,11 @@ npm run build      # production bundle into out/
 npm run dist:win
 ```
 
-This produces a single artifact in `release/`:
+This produces, in `release/`:
 
-- **`ConnectD-<version>-win-x64.zip`** — the whole app folder, zipped. Recipients **unzip it
-  and run `ConnectD.exe`** inside. No installation needed.
-
-`npm run dist:dir` produces the same app as an unzipped `release/win-unpacked/` folder.
+- **`ConnectD-<version>-win-x64.zip`** — `ConnectD.exe` and `WebView2Loader.dll`. Recipients
+  **unzip it and run `ConnectD.exe`**. No installation needed.
+- `win-unpacked/` — the same two files, unzipped.
 
 `npm run install:local` (after `dist:win`) installs that build for the current user in
 `%LOCALAPPDATA%\Programs\ConnectD` and adds Desktop and Start Menu shortcuts. Run it again
@@ -141,21 +148,12 @@ Installed apps → ConnectD → Uninstall**. It asks whether to delete saved con
 history too (default: keep). `npm run uninstall:local` removes the app without asking and keeps
 the data.
 
-### Why zip and not an installer / portable .exe?
+### Why zip and not an installer?
 
-The build is **not code-signed**, and unsigned NSIS installers / self-extracting portable
-`.exe`s are frequently flagged by Windows Defender and other antivirus as suspicious
-(false positive), which can quarantine the file so it won't launch. A plain zipped app
-folder (a normal Electron `.exe`, like VS Code) triggers this far less. Windows SmartScreen
-may still warn on first launch — click **More info → Run anyway**.
-
-To remove the warning entirely you need a **code-signing certificate** (OV or EV); with one,
-electron-builder can sign automatically.
-
-> **Signing-tool note:** `CSC_IDENTITY_AUTO_DISCOVERY=false` (already set in the `dist:*`
-> scripts via `cross-env`) stops electron-builder from probing the Windows cert store, which
-> avoids downloading the `winCodeSign` bundle whose macOS symlinks fail to extract without
-> Developer Mode.
+The build is **not code-signed**, and unsigned installers are frequently flagged by antivirus as
+suspicious (false positive). A plain zipped program triggers this far less. Windows SmartScreen may
+still warn on first launch — click **More info → Run anyway**. Removing the warning entirely needs
+a code-signing certificate.
 
 ## Notes
 

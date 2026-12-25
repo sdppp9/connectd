@@ -1,0 +1,30 @@
+[workspace]
+members = ["core"]
+resolver = "2"
+
+[package]
+name = "connectd"
+version = "2.0.0"
+edition = "2021"
+description = "ConnectD - desktop database client for MySQL & PostgreSQL"
+license = "MIT"
+
+[[bin]]
+name = "ConnectD"
+path = "src/main.rs"
+
+[dependencies]
+connectd-core = { path = "core" }
+futures-util = "0.3.34"
+rfd = { version = "0.18.0", default-features = false }
+serde_json = "1.0.157"
+tauri = { version = "2.13.1", default-features = false, features = ["wry", "compression", "common-controls-v6", "dynamic-acl"] }
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+strip = true

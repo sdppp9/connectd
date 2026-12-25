@@ -19,10 +19,11 @@ $shortcuts = @(
   (Join-Path $startMenu 'ConnectD.lnk'),
   (Join-Path $startMenu 'Uninstall ConnectD.lnk')
 )
-# Current data folder plus the folder used before the app was renamed (it would be
+# Current data folder, the window's own settings and cache, and the folder used before the app was renamed (it would be
 # migrated back on a reinstall if left behind).
 $dataDirs = @(
   (Join-Path $env:APPDATA 'ConnectD'),
+  (Join-Path $env:LOCALAPPDATA 'ConnectD'),
   (Join-Path $env:APPDATA 'connectdee')
 )
 

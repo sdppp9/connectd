@@ -1,16 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:;"
-    />
     <title>ConnectD</title>
+    <style>
+      /* Shown until the app has loaded. */
+      .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 14px; background: #0b0f1a; color: #fff;
+        font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+      .boot-logo { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center;
+        justify-content: center; background: linear-gradient(150deg, #4f46e5, #3730a3); }
+      .boot-name { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">
+        <div class="boot-logo">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+        </div>
+        <div class="boot-name">ConnectD</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

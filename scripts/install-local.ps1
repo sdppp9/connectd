@@ -14,6 +14,9 @@ $Source = (Resolve-Path $Source).Path
 if (-not (Test-Path (Join-Path $Source 'ConnectD.exe'))) {
   throw "No build found in $Source. Run: npm run dist:win"
 }
+foreach ($f in 'ConnectD.exe', 'WebView2Loader.dll') {
+  if (-not (Test-Path (Join-Path $Source $f))) { throw "$f is missing in $Source. Run: npm run dist:win" }
+}
 if (Get-Process ConnectD -ErrorAction SilentlyContinue) {
   throw 'ConnectD is running. Close it and run this again.'
 }
@@ -58,7 +61,7 @@ New-Item -Path $regKey -Force | Out-Null
 $sizeKb = [int]((Get-ChildItem $dest -Recurse -File | Measure-Object Length -Sum).Sum / 1KB)
 $values = @{
   DisplayName          = 'ConnectD'
-  DisplayVersion       = ($version -replace '\.0$', '')
+  DisplayVersion       = $version
   Publisher            = 'sdppp9'
   DisplayIcon          = "$exe,0"
   InstallLocation      = $dest

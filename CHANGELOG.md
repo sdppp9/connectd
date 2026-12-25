@@ -6,6 +6,35 @@ follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-25
+
+ConnectD is now written in Rust. It looks and works the same, but the download is about 4 MB, the
+program about 10 MB on disk, and after the first start it opens in under a second. Your saved connections, passwords,
+history, saved queries, open tabs and settings from 1.x are picked up automatically, and backup and
+connection files made by 1.x still open.
+
+### Added
+- `Ctrl +` / `Ctrl -` / `Ctrl 0` zoom the whole window.
+- PostgreSQL array columns can be edited, as JSON (`["a", "b"]`).
+- Binary columns are shown as text or `0x…` and can be edited.
+
+### Changed
+- The program now uses Microsoft Edge WebView2, which comes with Windows 11 and up-to-date
+  Windows 10. When updating from 1.x, delete the old program folder instead of extracting over it.
+- PostgreSQL dates and times are shown exactly as the server stores them. 1.x shifted `date` values
+  by the time zone, so a day could look one day early.
+- `BIT` columns are shown as numbers.
+- If connecting or switching database fails, the tab keeps its previous connection.
+- Running several statements at once on MySQL is still refused, now with a message that says why.
+- Excel export refuses results over Excel's limit of 1,048,576 rows and shortens cells
+  longer than 32,767 characters, instead of writing a file Excel can't open.
+
+### Fixed
+- Large MySQL `BIGINT` values (above 9,007,199,254,740,991) are exact. 1.x rounded them, which could
+  also make edits miss the row.
+- **CSV** in the result's **Export** menu was hidden behind the table header.
+- Restoring a PostgreSQL backup now also restores indexes on the partitions of partitioned tables.
+
 ## [1.4.0] - 2026-11-10
 
 ### Added
@@ -73,7 +102,8 @@ First release.
   `pg_dump --inserts` files.
 - Windows build as a zip (unzip and run `ConnectD.exe`).
 
-[Unreleased]: https://github.com/sdppp9/connectd/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/sdppp9/connectd/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/sdppp9/connectd/compare/v1.4.0...v2.0.0
 [1.4.0]: https://github.com/sdppp9/connectd/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/sdppp9/connectd/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/sdppp9/connectd/compare/v1.1.0...v1.2.0

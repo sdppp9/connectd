@@ -379,7 +379,7 @@ export function ResultTable({
               Export <ChevronDown size={13} />
             </Button>
             {menuOpen && (
-              <div className="absolute right-0 z-10 mt-1 w-40 overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
+              <div className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
                 <ExportItem icon={<FileText size={14} />} label="CSV" onClick={() => onExport('csv')} />
                 <ExportItem icon={<FileJson size={14} />} label="JSON" onClick={() => onExport('json')} />
                 <ExportItem

@@ -1,0 +1,40 @@
+{
+  "format": "connectd-connections",
+  "version": 1,
+  "exportedAt": "2026-12-25T10:36:15.735Z",
+  "connections": [
+    {
+      "name": "ฐานข้อมูลหลัก",
+      "type": "mysql",
+      "host": "Db.Example.com",
+      "port": 3306,
+      "user": "root",
+      "database": "shop",
+      "password": {
+        "iv": "3TVrBGkcjcAG2oz9",
+        "tag": "zv3WTz3AZdAyiZ4Y6AwPCQ==",
+        "data": "ZsdlTI1m9nrROTTWdQAAxWnI/w=="
+      }
+    },
+    {
+      "name": "pg",
+      "type": "postgres",
+      "host": "localhost",
+      "port": 5432,
+      "user": "postgres",
+      "ssl": true
+    }
+  ],
+  "kdf": {
+    "name": "scrypt",
+    "salt": "mBhkuSw3Dajw4BBxlanPsA==",
+    "N": 32768,
+    "r": 8,
+    "p": 1
+  },
+  "check": {
+    "iv": "y0FmcBwifXelJk/X",
+    "tag": "b7O+PHUhw/ZGd7I6IKwuQw==",
+    "data": "esOtyemcEhk="
+  }
+}
